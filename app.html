@@ -1019,6 +1019,14 @@
 
     async function updateDashboard(){
         if(!currentUser) return;
+        let isMiningActive = currentUser.isMining && currentUser.miningUntil && currentUser.miningUntil.toDate() > new Date();
+        if(isMiningActive){
+            document.getElementById('mineBtn').classList.add('mining');
+            document.getElementById('mineText').innerHTML='MINING...';
+        } else {
+            document.getElementById('mineBtn').classList.remove('mining');
+            document.getElementById('mineText').innerHTML='START MINING';
+        }
         document.getElementById('balanceAmount').innerHTML = `$${(currentUser.balance || 0).toFixed(2)}`;
         document.getElementById('btcmBalance').innerHTML = `${(currentUser.btcmBalance || 0).toFixed(8)} BTCM`;
         let estimated24h = (currentUser.hashrate || 0.5) * 0.000001 * 86400 * BTCM_TO_USD;

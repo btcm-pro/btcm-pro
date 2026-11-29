@@ -48,8 +48,10 @@
             100% { border-color: #00E676; box-shadow: 0 0 60px rgba(0,230,118,0.9), inset 0 0 30px rgba(255,215,0,0.7); }
         }
         .miner-avatar-box { width: 100%; height: 100%; position: absolute; inset: 0; border-radius: 50%; overflow: hidden; }
-        .miner-avatar-img { width: 100%; height: 100%; object-fit: cover; object-position: 55% 15%; border-radius: 50%; transition: transform 0.2s ease; animation: minerStrikeMotion 0.8s infinite ease-in-out; }
-        .overlay-pickaxe { position: absolute; top: 20%; right: 18%; font-size: 40px; color: #FFD700; filter: drop-shadow(0 0 12px rgba(255,215,0,0.9)); z-index: 12; transform-origin: bottom right; animation: pickaxeSwing 0.8s infinite ease-in-out; }
+        .miner-avatar-img { width: 100%; height: 100%; object-fit: cover; object-position: 55% 15%; border-radius: 50%; transition: transform 0.2s ease; }
+        .mine-btn.mining .miner-avatar-img { animation: minerStrikeMotion 0.8s infinite ease-in-out; }
+        .overlay-pickaxe { position: absolute; top: 20%; right: 18%; font-size: 40px; color: #FFD700; filter: drop-shadow(0 0 12px rgba(255,215,0,0.9)); z-index: 12; transform-origin: bottom right; display: none; }
+        .mine-btn.mining .overlay-pickaxe { display: block; animation: pickaxeSwing 0.8s infinite ease-in-out; }
         @keyframes pickaxeSwing {
             0% { transform: rotate(0deg); }
             25% { transform: rotate(-50deg); }
@@ -66,12 +68,13 @@
         }
         .mine-overlay { position: absolute; bottom: 12px; left: 0; right: 0; background: rgba(10, 14, 26, 0.88); backdrop-filter: blur(8px); padding: 6px 10px; border-radius: 20px; margin: 0 16px; border: 1px solid rgba(255, 215, 0, 0.4); z-index: 15; text-align: center; }
         .mine-overlay p { margin: 0; font-size: 13px; font-weight: 700; color: #FFD700; letter-spacing: 0.5px; text-shadow: 0 2px 4px rgba(0,0,0,0.8); }
-        .mining-points-container { position: absolute; inset: 0; pointer-events: none; z-index: 20; display: block; }
+        .mining-points-container { position: absolute; inset: 0; pointer-events: none; z-index: 20; display: none; }
+        .mine-btn.mining .mining-points-container { display: block; }
         .flying-coin-img { position: absolute; bottom: 50%; left: 50%; width: 28px; height: 28px; border-radius: 50%; object-fit: contain; z-index: 10; filter: drop-shadow(0 0 10px rgba(255,215,0,0.9)); }
         .floating-point { position: absolute; top: 12%; left: 50%; transform: translate(-50%, 0); font-size: 13px; font-weight: 800; color: #FFD700; text-shadow: 0 2px 6px rgba(0,0,0,0.9), 0 0 10px #FFD700; white-space: nowrap; z-index: 20; }
-        .flying-coin-img.c1 { animation: coinFlyUp 0.8s infinite ease-out; }
-        .flying-coin-img.c2 { animation: coinFlyLeft 0.8s infinite ease-out 0.4s; }
-        .floating-point.p1 { animation: pointRiseUp 0.8s infinite ease-out; }
+        .mine-btn.mining .flying-coin-img.c1 { animation: coinFlyUp 0.8s infinite ease-out; }
+        .mine-btn.mining .flying-coin-img.c2 { animation: coinFlyLeft 0.8s infinite ease-out 0.4s; }
+        .mine-btn.mining .floating-point.p1 { animation: pointRiseUp 0.8s infinite ease-out; }
 
         @keyframes pointRiseUp {
             0% { opacity: 0; transform: translate(-50%, 0) scale(0.5); }
@@ -1043,21 +1046,26 @@
     }
 
     async function loadLeaderboard(){
-        let snap=await db.collection('users').orderBy('totalInvested','desc').limit(10).get();
+        let snap=await db.collection('users').get();
         let users=[];
-        snap.forEach(d=>users.push({id:d.id,...d.data()}));
-        if(users.length===0){
-            document.getElementById('leaderboardList').innerHTML = '<div style="text-align:center;padding:40px;">📭 No users yet.<br>Be the first to invest!</div>';
+        snap.forEach(d=>{
+            let data=d.data();
+            if(data.isBanned !== true && data.isBanned !== 'true' && data.isBanned !== 1) {
+                users.push({id:d.id, ...data});
+            }
+        });
+        users.sort((a,b)=>(b.totalInvested||0)-(a.totalInvested||0));
+        let topUsers = users.slice(0, 10);
+
+        if(topUsers.length===0){
+            document.getElementById('leaderboardList').innerHTML = '<div style="text-align:center;padding:40px;">📭 No active users yet.<br>Be the first to invest!</div>';
+            document.getElementById('userRank').innerHTML = '';
             return;
         }
-        document.getElementById('leaderboardList').innerHTML=users.map((u,i)=>`<div class="leaderboard-item"><div><span class="${i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':''}">${i+1}. </span>${(u.name||'User').substring(0,15)}</div><div>$${(u.totalInvested||0).toFixed(2)}</div></div>`).join('');
+        document.getElementById('leaderboardList').innerHTML=topUsers.map((u,i)=>`<div class="leaderboard-item"><div><span class="${i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':''}">${i+1}. </span>${(u.name||'User').substring(0,15)}</div><div>$${(u.totalInvested||0).toFixed(2)}</div></div>`).join('');
 
         try {
-            let allSnap=await db.collection('users').get();
-            let all=[];
-            allSnap.forEach(d=>all.push({id:d.id,...d.data()}));
-            all.sort((a,b)=>(b.totalInvested||0)-(a.totalInvested||0));
-            let idx=all.findIndex(u=>u.id===currentUser.uid)+1;
+            let idx=users.findIndex(u=>u.id===currentUser.uid)+1;
             document.getElementById('userRank').innerHTML=idx>0?`🏆 Your Rank: #${idx} | Invested: $${(currentUser.totalInvested||0).toFixed(2)}`:'';
         } catch(e) { console.warn("Leaderboard rank failed:", e); }
     }

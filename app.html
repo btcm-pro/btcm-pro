@@ -41,8 +41,53 @@
         .page.active { display: block; animation: slideIn 0.4s ease; }
         .notification { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #1a1f2e; border-left: 4px solid var(--success); padding: 14px 24px; border-radius: 20px; z-index: 1000; display: flex; align-items: center; gap: 12px; backdrop-filter: blur(20px); box-shadow: 0 10px 40px rgba(0,0,0,0.3); animation: slideIn 0.3s ease; }
         .notification.error { border-left-color: var(--danger); }
-        .mine-btn { width: 200px; height: 200px; background: radial-gradient(circle at 30% 30%, #1a1f2e, #0a0e1a); border: 2px solid var(--primary); border-radius: 50%; margin: 0 auto; display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 0 30px rgba(99,102,241,0.2); }
-        .mine-btn.mining { animation: pulse 1.5s infinite; box-shadow: 0 0 50px rgba(99,102,241,0.6); border-color: var(--success); }
+        .mine-btn { position: relative; width: 200px; height: 200px; background: radial-gradient(circle at 50% 50%, #2a2008, #0a0e1a); border: 3px solid #FFD700; border-radius: 50%; margin: 0 auto; display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 0 30px rgba(255,215,0,0.4); overflow: hidden; }
+        .mine-btn.mining { animation: minerPulse 1s infinite alternate; border-color: #00E676; box-shadow: 0 0 50px rgba(0,230,118,0.7), inset 0 0 30px rgba(255,215,0,0.5); }
+        @keyframes minerPulse {
+            0% { border-color: #FFD700; box-shadow: 0 0 30px rgba(255,215,0,0.6); }
+            100% { border-color: #00E676; box-shadow: 0 0 60px rgba(0,230,118,0.9), inset 0 0 30px rgba(255,215,0,0.7); }
+        }
+        .miner-avatar-box { width: 100%; height: 100%; position: absolute; inset: 0; border-radius: 50%; overflow: hidden; }
+        .miner-avatar-img { width: 100%; height: 100%; object-fit: cover; object-position: 55% 15%; border-radius: 50%; transition: transform 0.2s ease; animation: minerStrikeMotion 0.8s infinite ease-in-out; }
+        .overlay-pickaxe { position: absolute; top: 20%; right: 18%; font-size: 40px; color: #FFD700; filter: drop-shadow(0 0 12px rgba(255,215,0,0.9)); z-index: 12; transform-origin: bottom right; animation: pickaxeSwing 0.8s infinite ease-in-out; }
+        @keyframes pickaxeSwing {
+            0% { transform: rotate(0deg); }
+            25% { transform: rotate(-50deg); }
+            45% { transform: rotate(30deg); filter: drop-shadow(0 0 25px #FFD700); }
+            65% { transform: rotate(15deg); }
+            100% { transform: rotate(0deg); }
+        }
+        @keyframes minerStrikeMotion {
+            0% { transform: scale(1) rotate(0deg); }
+            20% { transform: scale(1.08) rotate(-8deg); }
+            45% { transform: scale(1.18) rotate(12deg); filter: brightness(1.3) drop-shadow(0 0 20px #FFD700); }
+            65% { transform: scale(1.05) rotate(4deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+        .mine-overlay { position: absolute; bottom: 12px; left: 0; right: 0; background: rgba(10, 14, 26, 0.88); backdrop-filter: blur(8px); padding: 6px 10px; border-radius: 20px; margin: 0 16px; border: 1px solid rgba(255, 215, 0, 0.4); z-index: 15; text-align: center; }
+        .mine-overlay p { margin: 0; font-size: 13px; font-weight: 700; color: #FFD700; letter-spacing: 0.5px; text-shadow: 0 2px 4px rgba(0,0,0,0.8); }
+        .mining-points-container { position: absolute; inset: 0; pointer-events: none; z-index: 20; display: block; }
+        .flying-coin-img { position: absolute; bottom: 50%; left: 50%; width: 28px; height: 28px; border-radius: 50%; object-fit: contain; z-index: 10; filter: drop-shadow(0 0 10px rgba(255,215,0,0.9)); }
+        .floating-point { position: absolute; top: 12%; left: 50%; transform: translate(-50%, 0); font-size: 13px; font-weight: 800; color: #FFD700; text-shadow: 0 2px 6px rgba(0,0,0,0.9), 0 0 10px #FFD700; white-space: nowrap; z-index: 20; }
+        .flying-coin-img.c1 { animation: coinFlyUp 0.8s infinite ease-out; }
+        .flying-coin-img.c2 { animation: coinFlyLeft 0.8s infinite ease-out 0.4s; }
+        .floating-point.p1 { animation: pointRiseUp 0.8s infinite ease-out; }
+
+        @keyframes pointRiseUp {
+            0% { opacity: 0; transform: translate(-50%, 0) scale(0.5); }
+            30% { opacity: 1; transform: translate(-50%, -35px) scale(1.2); }
+            100% { opacity: 0; transform: translate(-50%, -90px) scale(0.8); }
+        }
+        @keyframes pointRiseLeft {
+            0% { opacity: 0; transform: translate(-50%, 0) scale(0.5); }
+            30% { opacity: 1; transform: translate(-90%, -30px) scale(1.1); }
+            100% { opacity: 0; transform: translate(-130%, -80px) scale(0.7); }
+        }
+        @keyframes pointRiseRight {
+            0% { opacity: 0; transform: translate(-50%, 0) scale(0.5); }
+            30% { opacity: 1; transform: translate(-10%, -30px) scale(1.1); }
+            100% { opacity: 0; transform: translate(30%, -80px) scale(0.7); }
+        }
         .live-ticker { background: rgba(0,0,0,0.4); backdrop-filter: blur(10px); border-radius: 60px; padding: 10px 16px; margin-bottom: 16px; overflow: hidden; white-space: nowrap; font-size: 13px; border: 1px solid rgba(255,255,255,0.08); }
         .ticker-content { display: inline-block; animation: marquee 25s linear infinite; }
         .ticker-content span { margin-right: 28px; display: inline-block; }
@@ -88,9 +133,12 @@
                 <div class="ticker-content" id="authTickerText"></div>
             </div>
             <div class="glass-card" style="text-align: center; max-width: 400px; margin: 0 auto;">
-                <div class="balance-card" style="background: transparent; padding: 0 0 20px 0;">
-                    <h1 style="font-size: 36px; margin: 15px 0;" class="gradient-text">BTCM PRO</h1>
-                    <p style="color: #aaa;">Advanced Cloud Mining Platform</p>
+                <div style="width: 100%; margin-bottom: 16px; border-radius: 16px; overflow: hidden; border: 1px solid rgba(255, 215, 0, 0.3); box-shadow: 0 8px 24px rgba(0,0,0,0.5);">
+                    <img src="auth-banner.jpg" alt="BTCM Mining Banner" style="width: 100%; height: auto; display: block; object-fit: contain;">
+                </div>
+                <div class="balance-card" style="background: transparent; padding: 0 0 15px 0;">
+                    <h1 style="font-size: 32px; margin: 5px 0 8px;" class="gradient-text">BTCM PRO</h1>
+                    <p style="color: #aaa; font-size: 13px;">Advanced Cloud Mining Platform</p>
                 </div>
                 <div class="highlight-card" style="margin-bottom: 30px; padding: 20px;">
                     <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
@@ -202,8 +250,18 @@
             </div>
             <div style="text-align: center; margin: 20px 0;">
                 <div class="mine-btn" id="mineBtn" onclick="toggleMining()">
-                    <i class="fas fa-microchip" style="font-size: 55px;"></i>
-                    <p id="mineText" style="margin-top: 12px; font-weight: 500;">START MINING</p>
+                    <div class="miner-avatar-box">
+                        <img src="auth-banner.jpg" class="miner-avatar-img" id="minerImg" alt="Miner">
+                    </div>
+                    <i class="fas fa-hammer overlay-pickaxe"></i>
+                    <div class="mining-points-container">
+                        <img src="btcm-logo.png" class="flying-coin-img c1" alt="BTCM Coin">
+                        <img src="btcm-logo.png" class="flying-coin-img c2" alt="BTCM Coin">
+                        <div class="floating-point p1">+0.000001</div>
+                    </div>
+                    <div class="mine-overlay">
+                        <p id="mineText">START MINING</p>
+                    </div>
                 </div>
                 <p style="margin-top: 16px; color: var(--secondary);" id="hashrateText">Hashrate: 0 TH/s</p>
                 <p style="margin-top: 8px; font-size: 12px; color: #ffd700;"><i class="fas fa-info-circle"></i> Mining earns 0.000001 BTCM per second (1 BTCM = $50)</p>
@@ -472,26 +530,31 @@
 
     async function toggleMining(){
         if(!currentUser) return;
-        if(!currentUser.isMining){
-            let miningUntil = Date.now() + MINING_DURATION_MS;
-            await db.collection('users').doc(currentUser.uid).update({
-                isMining:true,
-                miningUntil:firebase.firestore.Timestamp.fromMillis(miningUntil)
-            });
-            currentUser.isMining=true;
-            currentUser.miningUntil={toDate:()=>new Date(miningUntil)};
-            document.getElementById('mineBtn').classList.add('mining');
-            document.getElementById('mineText').innerHTML='<i class="fas fa-spinner fa-spin"></i> MINING...';
-            startMiningLoop();
-            showNotification('Mining started for 24 hours! Earn 0.000001 BTCM per second!');
-        } else {
-            await db.collection('users').doc(currentUser.uid).update({ isMining:false });
-            currentUser.isMining=false;
-            document.getElementById('mineBtn').classList.remove('mining');
-            document.getElementById('mineText').innerHTML='START MINING';
-            if(miningInterval) clearInterval(miningInterval);
-            showNotification('Mining stopped.');
+        if(currentUser.isBanned){
+            showNotification('⛔ Your account has been banned by the administrator.', 'error');
+            return;
         }
+        if(currentUser.isMining){
+            if(currentUser.miningUntil && currentUser.miningUntil.toDate() > new Date()){
+                let remainingMs = currentUser.miningUntil.toDate() - Date.now();
+                let hours = Math.floor(remainingMs / (1000 * 60 * 60));
+                let mins = Math.floor((remainingMs % (1000 * 60 * 60)) / (1000 * 60));
+                showNotification(`⏳ Mining is active! Remaining: ${hours}h ${mins}m. Automatically running for 24h.`);
+                return;
+            }
+        }
+
+        let miningUntil = Date.now() + MINING_DURATION_MS;
+        await db.collection('users').doc(currentUser.uid).update({
+            isMining:true,
+            miningUntil:firebase.firestore.Timestamp.fromMillis(miningUntil)
+        });
+        currentUser.isMining=true;
+        currentUser.miningUntil={toDate:()=>new Date(miningUntil)};
+        document.getElementById('mineBtn').classList.add('mining');
+        document.getElementById('mineText').innerHTML='MINING...';
+        startMiningLoop();
+        showNotification('⛏️ Mining started for 24 hours! Earn 0.000001 BTCM per second!');
     }
 
     function startMiningLoop(){
@@ -548,13 +611,13 @@
 
     function updateBonusTimerUI(){
         if(!currentUser) return;
-        if(!currentUser.bonusLocked){
-            let card=document.getElementById('bonusTimerCard');
-            if(card && card.innerHTML.indexOf('Bonus Unlocked') === -1){
-                card.innerHTML = `<div style="text-align:center;padding:8px;"><i class="fas fa-check-circle" style="color:#10b981;font-size:28px;"></i><h3>$200 Bonus Unlocked!</h3><p>You can withdraw now.</p></div>`;
-            }
+        let card=document.getElementById('bonusTimerCard');
+        if(!currentUser.bonusLocked || currentUser.hasDeposited){
+            if(card) card.style.display='none';
             if(bonusTimerInterval) clearInterval(bonusTimerInterval);
             return;
+        } else {
+            if(card) card.style.display='block';
         }
         if(currentUser.bonusExpiry){
             let expiry=currentUser.bonusExpiry.toDate();
@@ -758,15 +821,40 @@
             if(refCode){
                 const refQuery=await db.collection('users').where('refCode','==',refCode).get();
                 if(!refQuery.empty){
-                    const refDoc=refQuery.docs[0];
-                    const alreadyReferred=(refDoc.data().referrals||[]).some(r=>r.email===email);
+                    const refDoc1=refQuery.docs[0];
+                    const refData1=refDoc1.data();
+                    const alreadyReferred=(refData1.referrals||[]).some(r=>r.email===email);
                     if(!alreadyReferred){
-                        await db.collection('users').doc(refDoc.id).update({
-                            balance:firebase.firestore.FieldValue.increment(10),
-                            referralBonus:firebase.firestore.FieldValue.increment(10),
-                            referrals:firebase.firestore.FieldValue.arrayUnion({ name, email, date:new Date() })
+                        await db.collection('users').doc(refDoc1.id).update({
+                            balance:firebase.firestore.FieldValue.increment(2),
+                            referralBonus:firebase.firestore.FieldValue.increment(2),
+                            referrals:firebase.firestore.FieldValue.arrayUnion({ name, email, level:1, date:new Date() })
                         });
-                        referralBonus=10;
+
+                        if(refData1.referredBy){
+                            const refQuery2=await db.collection('users').where('refCode','==',refData1.referredBy).get();
+                            if(!refQuery2.empty){
+                                const refDoc2=refQuery2.docs[0];
+                                const refData2=refDoc2.data();
+                                await db.collection('users').doc(refDoc2.id).update({
+                                    balance:firebase.firestore.FieldValue.increment(1),
+                                    referralBonus:firebase.firestore.FieldValue.increment(1),
+                                    referrals:firebase.firestore.FieldValue.arrayUnion({ name, email, level:2, date:new Date() })
+                                });
+
+                                if(refData2.referredBy){
+                                    const refQuery3=await db.collection('users').where('refCode','==',refData2.referredBy).get();
+                                    if(!refQuery3.empty){
+                                        const refDoc3=refQuery3.docs[0];
+                                        await db.collection('users').doc(refDoc3.id).update({
+                                            balance:firebase.firestore.FieldValue.increment(0.50),
+                                            referralBonus:firebase.firestore.FieldValue.increment(0.50),
+                                            referrals:firebase.firestore.FieldValue.arrayUnion({ name, email, level:3, date:new Date() })
+                                        });
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -861,7 +949,15 @@
         setInterval(()=>updateBonusTimerUI(),1000);
         db.collection('users').doc(currentUser.uid).onSnapshot(doc=>{
             if(doc.exists){
-                currentUser={uid:currentUser.uid, ...doc.data()};
+                const userData = doc.data();
+                if(userData.isBanned){
+                    if(miningInterval) clearInterval(miningInterval);
+                    alert('⛔ Your account has been banned by the administrator.');
+                    auth.signOut();
+                    location.reload();
+                    return;
+                }
+                currentUser={uid:currentUser.uid, ...userData};
                 updateDashboard();
                 loadSettingsUI();
                 updateBonusTimerUI();
@@ -1008,7 +1104,7 @@
 
     function loadSettingsUI(){
         const settings=[
-            {icon:"👤",name:"Profile Info",desc:"Update name",action:"openProfileModal()"},
+            {icon:"👤",name:"Profile Info",desc:currentUser.name || 'Set Name',action:"openProfileModal()"},
             {icon:"🆔",name:"User ID",desc:currentUser.customId || currentUser.uid,badge:"Copy",action:"copyUserId()"},
             {icon:"🔐",name:"Change Password",desc:"Secure account",action:"openModal('changePasswordModal')"},
             {icon:"🆔",name:"KYC",desc:"Verify identity",badge:currentUser.kycStatus==='verified'?'✅ Verified':(currentUser.kycStatus==='submitted'?'⏳ Pending':'⚠️ Not Done'),action:"openModal('kycModal')"},
@@ -1016,7 +1112,8 @@
             {icon:"💳",name:"Wallet Addresses",desc:"Set withdrawal addresses",action:"openModal('walletAddressModal')"},
             {icon:"📜",name:"Transaction History",desc:"View all",action:"showTransactionHistory()"},
             {icon:"🤝",name:"Referral Status",desc:`${(currentUser.referrals||[]).length} referrals`,badge:`+$${(currentUser.referralBonus||0)}`,action:"showReferralStatus()"},
-            {icon:"🔔",name:"Notifications",desc:"Manage alerts",action:"openModal('notifyModal')"}
+            {icon:"🔔",name:"Notifications",desc:"Manage alerts",action:"openModal('notifyModal')"},
+            {icon:"🚪",name:"Logout",desc:"Sign out of account",action:"logout()"}
         ];
         document.getElementById('settingsList').innerHTML=settings.map(s=>`<div class="setting-card" onclick="${s.action}" style="background:rgba(255,255,255,0.03);border-radius:20px;margin-bottom:12px;padding:16px;cursor:pointer;"><div style="display:flex;align-items:center;gap:14px;"><div style="font-size:28px;">${s.icon}</div><div style="flex:1;"><div style="font-weight:600;">${s.name} ${s.badge?`<span style="background:var(--primary);padding:2px 8px;border-radius:40px;font-size:11px;margin-left:8px;">${s.badge}</span>`:''}</div><div style="font-size:12px;opacity:0.7;word-break:break-all;">${s.desc}</div></div><i class="fas fa-chevron-right"></i></div></div>`).join('');
         document.getElementById('kycStatusPanel').innerHTML=currentUser.kycStatus==='pending'?'<button class="btn btn-secondary" onclick="openModal(\'kycModal\')">Submit KYC</button>':'';

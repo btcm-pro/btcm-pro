@@ -522,20 +522,44 @@
     function renderUsersList(docs) {
         if (!docs.length) { document.getElementById('adminUsersList').innerHTML = `<p>No users found.</p>`; return; }
         
-        let html = `<tr><thead><tr><th>Name</th><th>Email</th><th>Balance</th><th>Referral Code</th><th>KYC</th><th>Action</th></tr></thead><tbody>`;
+        let html = `<tr><thead><tr><th>Name</th><th>Email</th><th>Balance</th><th>Referral Code</th><th>Status</th><th>Action</th></tr></thead><tbody>`;
         docs.forEach(doc => {
             const user = doc.data();
+            const isBanned = user.isBanned === true;
             html += `<tr>
                 <td>${escapeHtml(user.name || 'N/A')}</td>
                 <td>${escapeHtml(user.email || 'N/A')}</td>
                 <td style="color:#00E676">$${(user.balance || 0).toFixed(2)}</td>
                 <td><code>${escapeHtml(user.refCode || 'N/A')}</code></td>
-                <td><span class="status-badge ${user.kycStatus === 'verified' ? 'status-approved' : 'status-pending'}">${user.kycStatus || 'pending'}</span></td>
-                <td><button class="btn btn-warning" onclick="openEditBalanceModal('${doc.id}')"><i class="fas fa-edit"></i> Edit Balance</button></td>
+                <td><span class="status-badge ${isBanned ? 'status-rejected' : 'status-approved'}">${isBanned ? '⛔ Banned' : '✅ Active'}</span></td>
+                <td>
+                    <button class="btn btn-warning" onclick="openEditBalanceModal('${doc.id}')" style="margin-right:5px"><i class="fas fa-edit"></i> Edit Balance</button>
+                    ${isBanned ?
+                        `<button class="btn btn-success" onclick="toggleBanUser('${doc.id}', false)"><i class="fas fa-check-circle"></i> Unban</button>` :
+                        `<button class="btn btn-danger" onclick="toggleBanUser('${doc.id}', true)"><i class="fas fa-ban"></i> Ban</button>`
+                    }
+                </td>
             </tr>`;
         });
         html += `</tbody></table>`;
         document.getElementById('adminUsersList').innerHTML = html;
+    }
+
+    async function toggleBanUser(userId, shouldBan) {
+        if (!confirm(`Are you sure you want to ${shouldBan ? 'BAN' : 'UNBAN'} this user?`)) return;
+        try {
+            await db.collection('users').doc(userId).update({
+                isBanned: shouldBan,
+                isMining: shouldBan ? false : undefined,
+                bannedAt: shouldBan ? new Date() : null,
+                bannedBy: currentAdminUser?.email || 'admin'
+            });
+            showToast(`✅ User ${shouldBan ? 'banned' : 'unbanned'} successfully!`, "success");
+            await loadAdminUsers();
+            await loadStats();
+        } catch(error) {
+            showToast("Error: " + error.message, "error");
+        }
     }
     
     function openEditBalanceModal(userId) { selectedUserId = userId; document.getElementById('editBalanceAmount').value = ''; openModal('editBalanceModal'); }
@@ -563,100 +587,5 @@
     }
     
     async function loadWalletAddressesFromFirebase() {
-        try {
-            const doc = await db.collection('settings').doc('wallet_config').get();
-            if (doc.exists && doc.data().addresses) { return doc.data().addresses; }
-            const defaultAddrs = getDefaultWalletAddresses();
-            await saveWalletAddressesToFirebase(defaultAddrs);
-            return defaultAddrs;
-        } catch(error) { console.error("Error loading wallet addresses:", error); return getDefaultWalletAddresses(); }
-    }
-    
-    async function saveWalletAddressesToFirebase(addresses) {
-        try {
-            await db.collection('settings').doc('wallet_config').set({
-                addresses: addresses,
-                lastUpdated: firebase.firestore.FieldValue.serverTimestamp(),
-                updatedBy: currentAdminUser?.email || 'admin'
-            }, { merge: true });
-            for (const [key, value] of Object.entries(addresses)) {
-                await db.collection('wallet_addresses').doc(key).set({
-                    address: value, updatedAt: firebase.firestore.FieldValue.serverTimestamp(), updatedBy: currentAdminUser?.email || 'admin'
-                }, { merge: true });
-            }
-            return true;
-        } catch(error) { console.error("Error saving wallet addresses:", error); return false; }
-    }
-    
-    async function renderWalletSettingsEditor() {
-        const addresses = await loadWalletAddressesFromFirebase();
-        const networks = [
-            { key: "BTC", name: "Bitcoin (BTC)", network: "Bitcoin Network", icon: "fab fa-bitcoin", color: "#f7931a" },
-            { key: "ETH", name: "Ethereum (ETH)", network: "ERC20", icon: "fab fa-ethereum", color: "#627eea" },
-            { key: "USDT_BEP20", name: "USDT (BEP20)", network: "BEP20", icon: "fas fa-dollar-sign", color: "#26a17b" },
-            { key: "BNB", name: "BNB (BEP20)", network: "BEP20", icon: "fab fa-bnb", color: "#f3ba2f" }
-        ];
-        
-        let html = `<div style="margin-bottom:20px;padding:15px;background:rgba(0,0,0,0.3);border-radius:16px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-                <div><i class="fas fa-database" style="color:#FFD700"></i><strong style="margin-left:8px">Firebase Stored Addresses</strong></div>
-                <button class="btn btn-secondary" onclick="refreshWalletAddresses()" style="padding:5px 12px"><i class="fas fa-sync-alt"></i> Refresh</button>
-            </div>
-            <p style="font-size:12px;color:#aaa;margin-top:12px">✅ এই অ্যাড্রেসগুলি Firebase এ সংরক্ষিত হবে এবং ইউজার প্যানেলে স্বয়ংক্রিয়ভাবে লোড হবে</p>
-        </div>`;
-        
-        for (const net of networks) {
-            const currentAddr = addresses[net.key] || '';
-            html += `<div style="margin-bottom:20px;background:rgba(0,0,0,0.3);padding:20px;border-radius:16px;border-left:4px solid ${net.color}">
-                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:15px">
-                    <div><i class="${net.icon}" style="color:${net.color};font-size:20px"></i><strong style="margin-left:10px">${net.name}</strong>
-                    <span style="font-size:11px;background:#2a2a3e;padding:3px 10px;border-radius:20px;margin-left:10px">${net.network}</span></div>
-                    ${currentAddr ? '<span class="address-status saved"><i class="fas fa-check-circle"></i> Saved in Firebase</span>' : '<span class="address-status unsaved"><i class="fas fa-exclamation-triangle"></i> Not set</span>'}
-                </div>
-                <input type="text" id="addr_${net.key}" value="${escapeHtml(currentAddr)}" placeholder="Enter ${net.name} wallet address" style="font-family:monospace;font-size:13px;background:#1a1a2e">
-                <div style="display:flex;gap:10px;margin-top:15px">
-                    <button class="btn btn-primary" onclick="saveSingleWalletAddr('${net.key}')" style="flex:1"><i class="fas fa-save"></i> Save to Firebase</button>
-                    ${currentAddr ? `<button class="btn btn-secondary" onclick="copyWalletAddress('${escapeHtml(currentAddr)}')" style="flex:0.5"><i class="fas fa-copy"></i> Copy</button>` : ''}
-                </div>
-            </div>`;
-        }
-        
-        html += `<div style="margin-top:20px;padding:15px;background:linear-gradient(135deg,#1a1a2e,#0f0f1a);border-radius:16px;text-align:center">
-            <i class="fas fa-cloud-upload-alt" style="color:#FFD700;font-size:24px"></i>
-            <p style="font-size:12px;margin-top:8px">All addresses are securely stored in Firebase Firestore</p>
-        </div>`;
-        document.getElementById('walletAddressesEditor').innerHTML = html;
-    }
-    
-    async function saveSingleWalletAddr(key) {
-        const addressInput = document.getElementById(`addr_${key}`);
-        if (!addressInput) return;
-        const newAddress = addressInput.value.trim();
-        if (!newAddress) { showToast("Please enter a valid wallet address", "error"); return; }
-        
-        const currentAddrs = await loadWalletAddressesFromFirebase();
-        currentAddrs[key] = newAddress;
-        await saveWalletAddressesToFirebase(currentAddrs);
-        showToast(`✅ ${key} address saved to Firebase!`, "success");
-        await renderWalletSettingsEditor();
-    }
-    
-    function copyWalletAddress(address) { navigator.clipboard.writeText(address); showToast("Address copied!", "success"); }
-    async function refreshWalletAddresses() { await renderWalletSettingsEditor(); showToast("Wallet addresses refreshed from Firebase!", "success"); }
-    
-    function openModal(id) { document.getElementById(id).classList.add('active'); }
-    function closeModal(id) { const modal = document.getElementById(id); if(modal) modal.classList.remove('active'); }
-    async function logoutAdmin() { await auth.signOut(); window.location.href = 'index.html'; }
-    
-    window.approveDeposit = approveDeposit; window.rejectDeposit = rejectDeposit;
-    window.approveWithdraw = approveWithdraw; window.rejectWithdraw = rejectWithdraw;
-    window.openEditBalanceModal = openEditBalanceModal; window.updateUserBalance = updateUserBalance;
-    window.saveSingleWalletAddr = saveSingleWalletAddr; window.copyWalletAddress = copyWalletAddress;
-    window.refreshWalletAddresses = refreshWalletAddresses; window.closeModal = closeModal;
-    window.openModal = openModal; window.logoutAdmin = logoutAdmin;
-    window.loadAdminUsers = loadAdminUsers; window.loadAdminData = loadAdminData;
-    
-    checkAdminAccess();
-</script>
-</body>
-</html>
+        rules_version = '2';
+        ...

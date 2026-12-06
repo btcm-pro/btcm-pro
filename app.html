@@ -136,8 +136,12 @@
                 <div class="ticker-content" id="authTickerText"></div>
             </div>
             <div class="glass-card" style="text-align: center; max-width: 400px; margin: 0 auto;">
-                <div style="width: 100%; margin-bottom: 16px; border-radius: 16px; overflow: hidden; border: 1px solid rgba(255, 215, 0, 0.3); box-shadow: 0 8px 24px rgba(0,0,0,0.5);">
-                    <img src="auth-banner.jpg" alt="BTCM Mining Banner" style="width: 100%; height: auto; display: block; object-fit: contain;">
+                <div style="width: 100%; margin-bottom: 16px; border-radius: 20px; padding: 24px 16px; background: linear-gradient(135deg, rgba(247,147,26,0.25), rgba(99,102,241,0.2)); border: 1px solid rgba(255, 215, 0, 0.4); box-shadow: 0 8px 24px rgba(0,0,0,0.5); text-align: center;">
+                    <div style="width: 70px; height: 70px; border-radius: 50%; background: linear-gradient(135deg, #ffd700, #ff8f00); margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 20px rgba(255,215,0,0.6); border: 2px solid #fff;">
+                        <span style="font-size: 32px; font-weight: 900; color: #0f1422;">₿</span>
+                    </div>
+                    <h2 style="font-size: 22px; font-weight: 800; color: #ffd700; letter-spacing: 1px;">BTCM PRO MINING</h2>
+                    <p style="font-size: 12px; color: #cbd5e1; margin-top: 4px;">Advanced Automated Cloud Mining</p>
                 </div>
                 <div class="balance-card" style="background: transparent; padding: 0 0 15px 0;">
                     <h1 style="font-size: 32px; margin: 5px 0 8px;" class="gradient-text">BTCM PRO</h1>
@@ -253,13 +257,27 @@
             </div>
             <div style="text-align: center; margin: 20px 0;">
                 <div class="mine-btn" id="mineBtn" onclick="toggleMining()">
-                    <div class="miner-avatar-box">
-                        <img src="auth-banner.jpg" class="miner-avatar-img" id="minerImg" alt="Miner">
+                    <div class="miner-avatar-box" style="display: flex; justify-content: center; align-items: center; background: radial-gradient(circle at 35% 35%, #2a2008, #0a0e1a);">
+                        <div style="width: 130px; height: 130px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #ffd700, #b8860b, #3a2500); display: flex; align-items: center; justify-content: center; border: 3px solid #ffe57f; box-shadow: inset 0 0 20px rgba(255,215,0,0.8), 0 0 25px rgba(255,215,0,0.5);">
+                            <svg width="85" height="85" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="50" cy="50" r="46" stroke="#FFE57F" stroke-width="3" fill="url(#goldGrad)" />
+                                <circle cx="50" cy="50" r="39" stroke="#B8860B" stroke-width="2" stroke-dasharray="5 3" fill="none" />
+                                <path d="M36 26H55C63 26 68 29.5 68 35.5C68 39.5 65 42.5 60 44C66.5 45.5 70 49.5 70 56.5C70 64.5 63 68H36V26ZM45 33.5V42.5H54C57.5 42.5 59.5 41 59.5 38C59.5 35 57.5 33.5 54 33.5H45ZM45 49.5V60.5H55C59 60.5 61.5 58.5 61.5 55C61.5 51.5 59 49.5 55 49.5H45Z" fill="#0d111e" />
+                                <defs>
+                                    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#FFF9C4" />
+                                        <stop offset="30%" stop-color="#FFD700" />
+                                        <stop offset="70%" stop-color="#FF8F00" />
+                                        <stop offset="100%" stop-color="#8F6B00" />
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                        </div>
                     </div>
                     <i class="fas fa-hammer overlay-pickaxe"></i>
                     <div class="mining-points-container">
-                        <img src="btcm-logo.png" class="flying-coin-img c1" alt="BTCM Coin">
-                        <img src="btcm-logo.png" class="flying-coin-img c2" alt="BTCM Coin">
+                        <div class="flying-coin-img c1" style="display:flex;align-items:center;justify-content:center;background:#ffd700;color:#000;border-radius:50%;font-weight:900;font-size:14px;border:2px solid #fff;box-shadow:0 0 10px #ffd700;">₿</div>
+                        <div class="flying-coin-img c2" style="display:flex;align-items:center;justify-content:center;background:#ffd700;color:#000;border-radius:50%;font-weight:900;font-size:14px;border:2px solid #fff;box-shadow:0 0 10px #ffd700;">₿</div>
                         <div class="floating-point p1">+0.000001</div>
                     </div>
                     <div class="mine-overlay">
@@ -353,7 +371,7 @@
                 <p style="font-size:11px; opacity:0.6; margin-top:12px; text-align:center;">
                     <i class="fas fa-info-circle"></i> Fee: 2% | Processing: 0.1-24 hours<br>
                     ⚠️ <strong>No withdrawals allowed before first deposit of minimum $10!</strong><br>
-                    After deposit approval, $200 bonus will be unlocked and you can withdraw.
+                    After deposit approval, $200 bonus will be unlocked into balance for investment.
                 </p>
             </div>
         </div>
@@ -612,70 +630,72 @@
     }
     setInterval(()=>updateMiningTimerUI(),100);
 
+    // 🟢 নোটিফিকেশন কার্ড ও বোনাস টাইমার আপডেট
     function updateBonusTimerUI(){
         if(!currentUser) return;
-        let card=document.getElementById('bonusTimerCard');
-        if(!currentUser.bonusLocked || currentUser.hasDeposited){
-            if(card) card.style.display='none';
-            if(bonusTimerInterval) clearInterval(bonusTimerInterval);
+        let card = document.getElementById('bonusTimerCard');
+        if(!card) return;
+
+        // ১. ডিপোজিট অ্যাপ্রুভ হয়ে গেলে সাথে সাথেই নোটিফিকেশন কার্ড স্থায়ীভাবে গায়েব
+        if(currentUser.hasDeposited || currentUser.firstDepositApproved){
+            card.style.display = 'none';
+            if(typeof bonusTimerInterval !== 'undefined') clearInterval(bonusTimerInterval);
             return;
-        } else {
-            if(card) card.style.display='block';
         }
+
+        // ২. ডিপোজিট না করলে ৭ দিন পর অটোমেটিক গায়েব
         if(currentUser.bonusExpiry){
-            let expiry=currentUser.bonusExpiry.toDate();
-            let remaining=expiry-Date.now();
-            if(remaining<=0){
-                document.getElementById('bonusTimerDisplay').innerHTML="EXPIRED";
-                document.getElementById('bonusStatusMsg').innerHTML="❌ Bonus expired (no deposit within 7 days)";
-                if(currentUser.bonusLocked){
-                    db.collection('users').doc(currentUser.uid).update({
-                        bonusLocked:false,
-                        transactions:firebase.firestore.FieldValue.arrayUnion({
-                            type:'bonus_expired',
-                            amount:0,
-                            description:'Signup bonus expired without deposit',
-                            date:new Date()
-                        })
-                    });
-                    currentUser.bonusLocked=false;
-                }
+            let expiry = currentUser.bonusExpiry.toDate ? currentUser.bonusExpiry.toDate() : new Date(currentUser.bonusExpiry);
+            let remaining = expiry - Date.now();
+            if(remaining <= 0){
+                card.style.display = 'none'; // ৭ দিন পার হয়ে গেলে স্থায়ীভাবে হাইড
+                if(typeof bonusTimerInterval !== 'undefined') clearInterval(bonusTimerInterval);
                 return;
             }
-            let d=Math.floor(remaining/86400000), h=Math.floor((remaining%86400000)/3600000), m=Math.floor((remaining%3600000)/60000), s=Math.floor((remaining%60000)/1000);
-            document.getElementById('bonusTimerDisplay').innerHTML=`${d}d ${h}h ${m}m ${s}s`;
-            document.getElementById('bonusStatusMsg').innerHTML=currentUser.hasDeposited?"⏳ Deposit approved - bonus unlocking soon":`🔒 Locked - Deposit within ${d}d ${h}h to unlock $200 bonus`;
+            card.style.display = 'block';
+            let d = Math.floor(remaining / 86400000), h = Math.floor((remaining % 86400000) / 3600000), m = Math.floor((remaining % 3600000) / 60000), s = Math.floor((remaining % 60000) / 1000);
+            document.getElementById('bonusTimerDisplay').innerHTML = `${d}d ${h}h ${m}m ${s}s`;
+            document.getElementById('bonusStatusMsg').innerHTML = `🔒 Deposit within ${d}d ${h}h to unlock $200 bonus`;
         }
     }
 
-    async function checkAndUnlockBonus(){
-        if(!currentUser || !currentUser.bonusLocked) return;
-        try {
-            const approved=await db.collection('depositRequests').where('userId','==',currentUser.uid).where('status','==','approved').limit(1).get();
-            if(!approved.empty && currentUser.bonusLocked){
-                await db.collection('users').doc(currentUser.uid).update({
-                    bonusLocked:false,
-                    hasDeposited:true,
-                    firstDepositApproved:true,
-                    balance:firebase.firestore.FieldValue.increment(200),
-                    transactions:firebase.firestore.FieldValue.arrayUnion({
-                        type:'bonus_unlocked',
-                        amount:200,
-                        description:'Deposit approved - $200 bonus unlocked',
-                        date:new Date()
-                    })
-                });
-                currentUser.bonusLocked=false;
-                currentUser.hasDeposited=true;
-                if(currentUser.balance) currentUser.balance += 200;
-                updateDashboard();
-                updateBonusTimerUI();
-                updateWithdrawButtonState();
-                showNotification('🎉 Deposit approved! $200 bonus unlocked! Now you can withdraw!','success');
-            }
-        } catch(e) { console.warn("Bonus check failed:", e); }
+    // 🟢 Realtime Deposit Approval Listener ($200 Bonus unlocks into balance, but non-withdrawable directly)
+    function setupDepositApprovalListener(){
+        if(!currentUser) return;
+        db.collection('depositRequests')
+          .where('userId', '==', currentUser.uid)
+          .where('status', '==', 'approved')
+          .onSnapshot(snapshot => {
+              if(!snapshot.empty && !currentUser.hasDeposited){
+                  db.collection('users').doc(currentUser.uid).update({
+                      bonusLocked: false,
+                      hasDeposited: true,
+                      firstDepositApproved: true,
+                      nonWithdrawableBonus: 200, // $200 bonus reserved for investment
+                      balance: firebase.firestore.FieldValue.increment(200), // Adds $200 to total balance
+                      transactions: firebase.firestore.FieldValue.arrayUnion({
+                          type: 'bonus_unlocked',
+                          amount: 200,
+                          description: '$200 Signup bonus unlocked (For investment use only)',
+                          date: new Date()
+                      })
+                  }).then(() => {
+                      currentUser.bonusLocked = false;
+                      currentUser.hasDeposited = true;
+                      currentUser.firstDepositApproved = true;
+                      currentUser.nonWithdrawableBonus = 200;
+                      if(currentUser.balance !== undefined) currentUser.balance += 200;
+
+                      updateDashboard();
+                      updateBonusTimerUI(); // Notice card disappears instantly!
+                      updateWithdrawButtonState();
+                      showNotification('🎉 Deposit approved! $200 bonus added to balance! (Use it for investment)', 'success');
+                  }).catch(e => console.error("Deposit approval sync error:", e));
+              }
+          }, err => {
+              console.warn("Deposit listener error:", err);
+          });
     }
-    setInterval(checkAndUnlockBonus,30000);
 
     function updateWithdrawButtonState() {
         const withdrawBtn = document.getElementById('withdrawBtn');
@@ -684,7 +704,7 @@
 
         if(!currentUser) return;
 
-        const canWithdraw = currentUser.hasDeposited === true && currentUser.bonusLocked === false;
+        const canWithdraw = currentUser.hasDeposited === true;
         const now = Date.now();
         const timeSinceLastWithdrawal = now - lastWithdrawalTime;
         const isCooldownActive = lastWithdrawalTime > 0 && timeSinceLastWithdrawal < WITHDRAWAL_COOLDOWN_MS;
@@ -735,9 +755,10 @@
         }
     }
 
+    // 🟢 Withdraw Request Function (Restricts withdrawing the uninvested $200 bonus)
     async function requestWithdraw(){
-        if(!currentUser.hasDeposited || currentUser.bonusLocked){
-            showNotification('❌ Withdrawal not allowed! You must complete a minimum $10 deposit first. After deposit approval, $200 bonus will unlock and you can withdraw.','error');
+        if(!currentUser.hasDeposited){
+            showNotification('❌ Withdrawal not allowed! You must complete a minimum $10 deposit first.', 'error');
             return;
         }
 
@@ -755,9 +776,12 @@
         if(!addr){ showNotification('Enter wallet address','error'); return; }
         if(isNaN(amt)||amt<10){ showNotification('Min $10','error'); return; }
 
-        const maxWithdraw = currentUser.balance * 0.9;
-        if(amt > maxWithdraw){
-            showNotification(`Maximum withdrawal is $${maxWithdraw.toFixed(2)} (90% of balance)`, 'error');
+        // Restrict withdrawing uninvested bonus
+        let bonusReserved = currentUser.nonWithdrawableBonus || 0;
+        let maxWithdrawable = Math.max(0, currentUser.balance - bonusReserved);
+
+        if(amt > maxWithdrawable){
+            showNotification(`❌ $200 signup bonus cannot be withdrawn directly! Maximum withdrawable amount is $${maxWithdrawable.toFixed(2)}. Please invest the bonus first.`, 'error');
             return;
         }
 
@@ -886,6 +910,7 @@
                 bonusLocked:true,
                 bonusExpiry:firebase.firestore.Timestamp.fromDate(expiryDate),
                 firstDepositApproved:false,
+                nonWithdrawableBonus:0,
                 miningUntil:null,
                 lastDailyPayout:firebase.firestore.Timestamp.now(),
                 lastResetDate:new Date().toDateString(),
@@ -949,7 +974,8 @@
         await renderCoinSelector();
         updateBonusTimerUI();
         updateWithdrawButtonState();
-        setInterval(()=>updateBonusTimerUI(),1000);
+        if(bonusTimerInterval) clearInterval(bonusTimerInterval);
+        bonusTimerInterval = setInterval(()=>updateBonusTimerUI(),1000);
         db.collection('users').doc(currentUser.uid).onSnapshot(doc=>{
             if(doc.exists){
                 const userData = doc.data();
@@ -967,6 +993,7 @@
                 updateWithdrawButtonState();
             }
         });
+        setupDepositApprovalListener();
         setupWithdrawRejectionListener();
     }
 
@@ -993,15 +1020,23 @@
         });
     }
 
+    // 🟢 Invest Package Function (Uses non-withdrawable $200 bonus first)
     async function investPackage(amount, pkgName){
+        if(!currentUser) return;
         if(currentUser.balance>=amount){
             let newBal=currentUser.balance-amount;
             let newInvest=(currentUser.totalInvested||0)+amount;
+
+            let currentBonus = currentUser.nonWithdrawableBonus || 0;
+            let bonusUsed = Math.min(currentBonus, amount);
+            let newBonusReserved = currentBonus - bonusUsed;
+
             await db.collection('users').doc(currentUser.uid).update({
                 balance:newBal,
                 totalInvested:newInvest,
+                nonWithdrawableBonus:newBonusReserved,
                 activePackage:{ name:pkgName, amount, startDate:new Date() },
-                hashrate:currentUser.hashrate + (amount*0.02),
+                hashrate:(currentUser.hashrate||0.5) + (amount*0.02),
                 transactions:firebase.firestore.FieldValue.arrayUnion({
                     type:'investment',
                     amount,
@@ -1011,9 +1046,10 @@
             });
             currentUser.balance=newBal;
             currentUser.totalInvested=newInvest;
-            currentUser.hashrate+=amount*0.02;
+            currentUser.nonWithdrawableBonus=newBonusReserved;
+            currentUser.hashrate=(currentUser.hashrate||0.5)+(amount*0.02);
             updateDashboard();
-            showNotification(`Invested $${amount} in ${pkgName}!`);
+            showNotification(`Invested $${amount} in ${pkgName}! Profit generation started.`);
         } else showNotification('Insufficient balance','error');
     }
 
@@ -1041,14 +1077,11 @@
         document.getElementById('bnbLivePrice').innerHTML = `$${bnbPrice.toLocaleString()}`;
 
         let statusSpan=document.getElementById('withdrawStatus');
-        if(currentUser.hasDeposited && !currentUser.bonusLocked){
+        if(currentUser.hasDeposited){
             statusSpan.innerHTML='✅ Withdraw Available';
             statusSpan.style.color='#10b981';
-        } else if(!currentUser.hasDeposited){
+        } else {
             statusSpan.innerHTML='🔒 First deposit required ($10 min)';
-            statusSpan.style.color='#f59e0b';
-        } else if(currentUser.bonusLocked){
-            statusSpan.innerHTML='⏳ Deposit approved - unlocking bonus soon';
             statusSpan.style.color='#f59e0b';
         }
     }
@@ -1261,7 +1294,7 @@
     }
 
     function showNotifications(){
-        alert('📢 BTCM PRO Updates:\n• First deposit $10+ required to unlock $200 bonus\n• No withdrawal before first deposit\n• After deposit approval, bonus unlocks\n• Min withdraw $10\n• Max withdraw 90% of balance\n• Withdrawal cooldown: 24 hours\n• Mining earns 0.000001 BTCM per second\n• 1 BTCM = $50\n• 24 hours mining session when you start');
+        alert('📢 BTCM PRO Updates:\n• First deposit $10+ required to unlock $200 bonus\n• No withdrawal before first deposit\n• $200 bonus added to balance upon deposit approval (for investment use)\n• Min withdraw $10\n• Withdrawal cooldown: 24 hours\n• Mining earns 0.000001 BTCM per second\n• 1 BTCM = $50\n• 24 hours mining session');
     }
 
     function openModal(id){ document.getElementById(id).classList.add('active'); }
